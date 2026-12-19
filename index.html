@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#080D16">
+    <title>Mundo Cases | Administración</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="app.js" defer></script>
+</head>
+<body>
+    <div id="loginScreen" class="login-screen">
+        <div class="login-card">
+            <img class="brand-logo" src="logo.webp" alt="Mundo Cases">
+            <span class="eyebrow">MUNDO CASES</span>
+            <h1>Panel administrativo</h1>
+            <p>Ingresa con tu cuenta autorizada para continuar.</p>
+
+            <form id="loginForm">
+                <label>Correo electrónico</label>
+                <input id="email" type="email" placeholder="correo@ejemplo.com" required>
+
+                <label>Contraseña</label>
+                <input id="password" type="password" placeholder="Tu contraseña" required>
+
+                <button class="button primary full" type="submit">
+                    Iniciar sesión
+                </button>
+            </form>
+
+            <p id="loginMessage" class="message"></p>
+        </div>
+    </div>
+
+    <div id="adminScreen" hidden>
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <img class="brand-logo" src="logo.webp" alt="Mundo Cases">
+                <div>
+                    <strong>MUNDO CELL</strong>
+                    <small>Mundo Cases</small>
+                </div>
+            </div>
+
+            <div class="sidebar-label">ADMINISTRACIÓN</div>
+
+            <a class="nav-item active" href="#dashboard">▦ <span>Productos</span></a>
+
+            <div class="sidebar-bottom">
+                <div class="user-info">
+                    <div class="avatar">MC</div>
+                    <div>
+                        <strong id="userName">Usuario</strong>
+                        <small id="userRole">Miembro</small>
+                    </div>
+                </div>
+
+                <button id="logoutButton" class="logout-button">
+                    ↪ Cerrar sesión
+                </button>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="topbar">
+                <div>
+                    <span class="eyebrow">MUNDO CASES</span>
+                    <h1>Gestión de productos</h1>
+                </div>
+                <span class="secure-label">● Sesión privada</span>
+            </header>
+
+            <section class="welcome">
+                <div>
+                    <h2>Catálogo de productos</h2>
+                    <p>Administra los productos que aparecerán en el catálogo público.</p>
+                </div>
+                <button id="newProductButton" class="button primary">
+                    + Nuevo producto
+                </button>
+            </section>
+
+            <section class="stats">
+                <article class="stat-card">
+                    <span>Total de productos</span>
+                    <strong id="totalProducts">0</strong>
+                </article>
+                <article class="stat-card">
+                    <span>Publicados</span>
+                    <strong id="publishedProducts">0</strong>
+                </article>
+                <article class="stat-card">
+                    <span>Agotados</span>
+                    <strong id="soldProducts">0</strong>
+                </article>
+            </section>
+
+            <section class="panel">
+                <div class="panel-heading">
+                    <div>
+                        <h2>Productos registrados</h2>
+                        <p>Listado de productos de Mundo Cases.</p>
+                    </div>
+                    <input id="adminSearch" class="search-input"
+                        type="search" placeholder="Buscar producto...">
+                </div>
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>CÓDIGO</th>
+                                <th>PRODUCTO</th>
+                                <th>CATEGORÍA</th>
+                                <th>PRECIO</th>
+                                <th>DISPONIBILIDAD</th>
+                                <th>PUBLICACIÓN</th>
+                                <th>ACCIONES</th>
+                            </tr>
+                        </thead>
+                        <tbody id="productsTable">
+                            <tr><td colspan="7">Cargando productos...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div id="productModal" class="modal" hidden>
+        <div class="modal-card">
+            <div class="modal-heading">
+                <div>
+                    <span class="eyebrow">MUNDO CASES</span>
+                    <h2 id="modalTitle">Nuevo producto</h2>
+                </div>
+                <button id="closeModal" class="close-button" type="button">×</button>
+            </div>
+
+            <form id="productForm">
+                <input type="hidden" id="productId">
+
+                <div class="form-grid">
+                    <div class="field full-width">
+                        <label>Nombre del producto *</label>
+                        <input id="productName" required maxlength="120"
+                            placeholder="Ej. Funda transparente">
+                    </div>
+
+                    <div class="field">
+                        <label>Categoría *</label>
+                        <input id="productCategory" required maxlength="80"
+                            placeholder="Ej. Fundas">
+                    </div>
+
+                    <div class="field">
+                        <label>Marca</label>
+                        <input id="productBrand" maxlength="80"
+                            placeholder="Ej. Apple">
+                    </div>
+
+                    <div class="field">
+                        <label>Modelo</label>
+                        <input id="productModel" maxlength="100"
+                            placeholder="Ej. iPhone 15">
+                    </div>
+
+                    <div class="field">
+                        <label>Precio público (USD) *</label>
+                        <input id="productPrice" type="number"
+                            min="0" step="0.01" required placeholder="0.00">
+                    </div>
+
+                    <div class="field full-width">
+                        <label>Descripción</label>
+                        <textarea id="productDescription" rows="3"
+                            maxlength="500" placeholder="Describe el producto..."></textarea>
+                    </div>
+
+                    <div class="field">
+                        <label>Disponibilidad</label>
+                        <select id="productAvailability">
+                            <option value="Disponible">Disponible</option>
+                            <option value="Agotado">Agotado</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label>Publicación</label>
+                        <select id="productPublished">
+                            <option value="true">Publicado</option>
+                            <option value="false">Oculto</option>
+                        </select>
+                    </div>
+                </div>
+
+                <p id="formMessage" class="message"></p>
+
+                <div class="modal-actions">
+                    <button id="cancelModal" class="button secondary" type="button">
+                        Cancelar
+                    </button>
+                    <button class="button primary" type="submit">
+                        Guardar producto
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>
